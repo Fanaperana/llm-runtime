@@ -1,0 +1,35 @@
+# One pinned llama.cpp for every local Rust project (Steve, Dossier, ...).
+# Consumers depend on it under the name `llama-cpp-2`, so their code is unchanged:
+#   llama-cpp-2 = { package = "llm-runtime", path = "../llm-runtime", features = ["cuda"] }
+# and patch llama-cpp-sys-2 to this repo's copy in their workspace root:
+#   [patch.crates-io]
+#   llama-cpp-sys-2 = { path = "../llm-runtime/llama-cpp-sys-2" }
+# Same crate files + same features + same env = the same prebuilt llama.cpp (llama-cpp-sys-2/PREBUILT.md).
+[package]
+name = "llm-runtime"
+version = "0.1.161"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "llama-cpp-2 0.1.161 pinned with mtmd, plus a shared prebuilt llama.cpp cache"
+
+[lib]
+name = "llm_runtime"
+
+[workspace]
+
+[dependencies]
+# Exact pin: every project gets the same bindings and the same llama.cpp.
+llama-cpp-2 = { version = "=0.1.161", features = ["mtmd"] }
+
+[features]
+default = []
+cuda = ["llama-cpp-2/cuda"]
+vulkan = ["llama-cpp-2/vulkan"]
+metal = ["llama-cpp-2/metal"]
+
+[patch.crates-io]
+llama-cpp-sys-2 = { path = "llama-cpp-sys-2" }
+
+[profile.dev.package."*"]
+opt-level = 3
