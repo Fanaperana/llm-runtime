@@ -14,12 +14,15 @@ compile llama.cpp once and every project links the same build.
 ```toml
 # Cargo.toml of the consumer (code keeps using `llama_cpp_2::...`)
 [dependencies]
-llama-cpp-2 = { package = "llm-runtime", path = "../llm-runtime", features = ["cuda"] }
+llama-cpp-2 = { package = "llm-runtime", git = "https://github.com/Fanaperana/llm-runtime", features = ["cuda"] }
 
 # in the workspace root
 [patch.crates-io]
-llama-cpp-sys-2 = { path = "../llm-runtime/llama-cpp-sys-2" }
+llama-cpp-sys-2 = { git = "https://github.com/Fanaperana/llm-runtime" }
 ```
+
+The repo is private: the consumer's `.cargo/config.toml` needs `[net] git-fetch-with-cli = true`, so cargo
+uses git's own credentials. For local work on this crate, swap `git = ...` for `path = "../llm-runtime"`.
 
 ```toml
 # ~/.cargo/config.toml
@@ -45,6 +48,6 @@ with one CUDA arch). It prints `llama.cpp: stored prebuilt ...`; later builds pr
 ## Limits
 
 - Windows/MSVC tested only. The cache code is cross-platform but untested on Linux and macOS.
-- A path dependency outside each repo: fresh clones of Steve or Dossier need this folder next to them.
+- Private repo: building a consumer needs GitHub access through git's own credentials.
 
 License: MIT (llama.cpp and llama-cpp-rs are MIT).
